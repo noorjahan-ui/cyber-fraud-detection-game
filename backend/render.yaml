@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: cyberfraudgame-backend
+    env: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate
+    startCommand: gunicorn config.wsgi:application --log-file -
+    envVars:
+      - key: DJANGO_DEBUG
+        value: "False"

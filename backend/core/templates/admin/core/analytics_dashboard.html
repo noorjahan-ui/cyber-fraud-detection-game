@@ -1,0 +1,90 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<div style="padding: 12px 0;">
+  <h1>Cyber Fraud Analytics Dashboard</h1>
+  <p>
+    Period:
+    <a href="?period=all_time">All Time</a> |
+    <a href="?period=weekly">Weekly</a> |
+    <a href="?period=monthly">Monthly</a>
+  </p>
+</div>
+
+<div style="display: grid; gap: 16px;">
+  <section style="background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 12px;">
+    <h2>Top 10 Players ({{ period }})</h2>
+    <table style="width: 100%; border-collapse: collapse;">
+      <thead>
+        <tr>
+          <th style="text-align: left; border-bottom: 1px solid #ddd; padding: 8px;">Rank</th>
+          <th style="text-align: left; border-bottom: 1px solid #ddd; padding: 8px;">User</th>
+          <th style="text-align: left; border-bottom: 1px solid #ddd; padding: 8px;">Total Score</th>
+          <th style="text-align: left; border-bottom: 1px solid #ddd; padding: 8px;">Attempts</th>
+          <th style="text-align: left; border-bottom: 1px solid #ddd; padding: 8px;">Avg Score</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in top_players %}
+        <tr>
+          <td style="padding: 8px; border-bottom: 1px solid #eee;">{{ row.rank }}</td>
+          <td style="padding: 8px; border-bottom: 1px solid #eee;">{{ row.username }}</td>
+          <td style="padding: 8px; border-bottom: 1px solid #eee;">{{ row.total_score }}</td>
+          <td style="padding: 8px; border-bottom: 1px solid #eee;">{{ row.attempts }}</td>
+          <td style="padding: 8px; border-bottom: 1px solid #eee;">{{ row.average_score }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" style="padding: 8px;">No data.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <section style="background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 12px;">
+    <h2>Average Score per Level ({{ period }})</h2>
+    <table style="width: 100%; border-collapse: collapse;">
+      <thead>
+        <tr>
+          <th style="text-align: left; border-bottom: 1px solid #ddd; padding: 8px;">Level</th>
+          <th style="text-align: left; border-bottom: 1px solid #ddd; padding: 8px;">Attempts</th>
+          <th style="text-align: left; border-bottom: 1px solid #ddd; padding: 8px;">Average Score</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in level_averages %}
+        <tr>
+          <td style="padding: 8px; border-bottom: 1px solid #eee;">
+            {% if row.level_order %}{{ row.level_order }} - {% endif %}{{ row.level_title }}
+          </td>
+          <td style="padding: 8px; border-bottom: 1px solid #eee;">{{ row.attempts }}</td>
+          <td style="padding: 8px; border-bottom: 1px solid #eee;">{{ row.average_score }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="3" style="padding: 8px;">No data.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <section style="background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 12px;">
+    <h2>Most Failed Fraud Types</h2>
+    <table style="width: 100%; border-collapse: collapse;">
+      <thead>
+        <tr>
+          <th style="text-align: left; border-bottom: 1px solid #ddd; padding: 8px;">Fraud Type</th>
+          <th style="text-align: left; border-bottom: 1px solid #ddd; padding: 8px;">Failures</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for fraud_type, count in failed_distribution.items %}
+        <tr>
+          <td style="padding: 8px; border-bottom: 1px solid #eee;">{{ fraud_type }}</td>
+          <td style="padding: 8px; border-bottom: 1px solid #eee;">{{ count }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="2" style="padding: 8px;">No data.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+</div>
+{% endblock %}
