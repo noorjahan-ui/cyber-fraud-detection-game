@@ -1,0 +1,13 @@
+[
+  {
+    "type": "email",
+    "score": 70,
+    "status": "fraud",
+    "reasons": [
+      "Suspicious login keyword",
+      "Phishing link detected",
+      "Unknown link domain"
+    ],
+    "time": "2026-03-15T15:10:06.689118+00:00"
+  }
+]

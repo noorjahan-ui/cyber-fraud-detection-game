@@ -13,6 +13,7 @@ from .models import (
     UserBadge,
     UserProgress,
     WifiAssessment,
+    AuditLog,
 )
 
 User = get_user_model()
@@ -52,6 +53,8 @@ class RegisterSerializer(serializers.ModelSerializer):
 
 
 class LoginTokenSerializer(TokenObtainPairSerializer):
+    email = serializers.EmailField(required=False, write_only=True)
+
     @classmethod
     def get_token(cls, user):
         token = super().get_token(user)
@@ -60,6 +63,14 @@ class LoginTokenSerializer(TokenObtainPairSerializer):
         return token
 
     def validate(self, attrs):
+        email = attrs.get("email")
+        username_field = getattr(self, "username_field", "username")
+        username = attrs.get(username_field)
+        if email and not username:
+            matched = User.objects.filter(email__iexact=email).first()
+            if matched:
+                attrs[username_field] = matched.get_username()
+
         data = super().validate(attrs)
         data["user"] = UserSerializer(self.user).data
         return data
@@ -237,8 +248,49 @@ class WifiAssessmentSerializer(serializers.ModelSerializer):
             "explanation",
             "prevention_tips",
             "risk_factors",
+          "created_at",
+      )
+
+
+class AdminUserSerializer(serializers.ModelSerializer):
+    total_score = serializers.IntegerField()
+    levels_completed = serializers.IntegerField()
+
+    class Meta:
+        model = User
+        fields = (
+            "id",
+            "username",
+            "email",
+            "role",
+            "is_active",
+            "total_score",
+            "levels_completed",
+            "date_joined",
+        )
+
+
+class AuditLogSerializer(serializers.ModelSerializer):
+    actor_username = serializers.CharField(source="actor.username", default="System")
+
+    class Meta:
+        model = AuditLog
+        fields = (
+            "id",
+            "action",
+            "entity_type",
+            "entity_id",
+            "metadata",
+            "actor_username",
             "created_at",
         )
+
+
+class AdminSettingsSerializer(serializers.Serializer):
+    enable_ai_fraud_detection = serializers.BooleanField(default=True)
+    enable_wifi_detection = serializers.BooleanField(default=True)
+    max_scenarios_per_level = serializers.IntegerField(min_value=1, max_value=100, default=10)
+    difficulty_score_weight = serializers.FloatField(min_value=0.5, max_value=2.0, default=1.0)
 
 
 class AwarenessPredictionSerializer(serializers.ModelSerializer):

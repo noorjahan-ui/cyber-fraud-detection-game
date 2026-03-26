@@ -1,0 +1,34 @@
+{
+  "keywords": [
+    "verify account",
+    "login now",
+    "urgent action",
+    "reset password",
+    "bank alert"
+  ],
+  "safe_domains": [
+    "gmail.com",
+    "outlook.com"
+  ],
+  "dangerous_files": [
+    "exe",
+    "bat",
+    "js",
+    "vbs",
+    "scr"
+  ],
+  "suspicious_wifi": [
+    "free",
+    "public",
+    "open"
+  ],
+  "shorteners": [
+    "bit.ly",
+    "tinyurl.com"
+  ],
+  "bank_domains": [
+    "sbi.co.in",
+    "hdfcbank.com",
+    "icicibank.com"
+  ]
+}

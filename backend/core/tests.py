@@ -352,6 +352,21 @@ class FraudAiPredictionApiTests(APITestCase):
         self.assertIn("safe", response.data["description"].lower())
 
     @patch("core.views.predict_fraud_type")
+    def test_predict_endpoint_keeps_benign_today_plus_link_message_safe(self, mock_predict):
+        mock_predict.return_value = {
+            "predicted_fraud_type": "phishing",
+            "probabilities": {"phishing": 0.39, "otp_scam": 0.33, "upi_scam": 0.2},
+        }
+        response = self.client.post(
+            reverse("ai-predict-fraud-type"),
+            {"message": "Meeting moved to today 5 PM. Join via https://meet.google.com/abc-defg-hij"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["verdict"], "safe")
+        self.assertEqual(response.data["predicted_fraud_type"], "safe")
+
+    @patch("core.views.predict_fraud_type")
     def test_predict_endpoint_marks_obvious_kyc_link_scam_as_fraud(self, mock_predict):
         mock_predict.return_value = {
             "predicted_fraud_type": "phishing",
@@ -370,6 +385,46 @@ class FraudAiPredictionApiTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.data["verdict"], "fraud")
         self.assertIn("suspicious link", response.data["description"].lower())
+
+    @patch("core.views.predict_fraud_type")
+    def test_predict_endpoint_marks_lottery_claim_link_message_as_fraud(self, mock_predict):
+        mock_predict.return_value = {
+            "predicted_fraud_type": "phishing",
+            "probabilities": {"phishing": 0.33, "investment_fraud": 0.31, "otp_scam": 0.2},
+        }
+        response = self.client.post(
+            reverse("ai-predict-fraud-type"),
+            {
+                "message": (
+                    "Congratulations! You won ₹5,00,000. "
+                    "Claim here: http://lottery-india-win.com"
+                )
+            },
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["verdict"], "fraud")
+        self.assertIn("suspicious link", response.data["description"].lower())
+
+    @patch("core.views.predict_fraud_type")
+    def test_predict_endpoint_marks_rto_challan_domain_message_as_fraud(self, mock_predict):
+        mock_predict.return_value = {
+            "predicted_fraud_type": "phishing",
+            "probabilities": {"phishing": 0.37, "upi_scam": 0.31, "kyc_fraud": 0.18},
+        }
+        response = self.client.post(
+            reverse("ai-predict-fraud-type"),
+            {
+                "message": (
+                    "Your vehicle has a pending RTO challan. "
+                    "Pay fine immediately: [rto-fine-gov.in]"
+                )
+            },
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["verdict"], "fraud")
+        self.assertIn("fraud", response.data["description"].lower())
 
 
 class AdaptiveAndWifiApiTests(APITestCase):
